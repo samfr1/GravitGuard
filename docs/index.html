@@ -1,0 +1,952 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GravitGuard 2 Pro — Документация</title>
+<style>
+  :root {
+    --bg: #0d1117;
+    --bg-panel: #161b22;
+    --bg-code: #1c2128;
+    --border: #30363d;
+    --fg: #c9d1d9;
+    --fg-muted: #8b949e;
+    --fg-strong: #f0f6fc;
+    --accent: #58a6ff;
+    --accent-hover: #79b8ff;
+    --warn: #f0883e;
+    --danger: #f85149;
+    --success: #56d364;
+    --link: #58a6ff;
+    --code-fg: #e6edf3;
+    --hl-string: #a5d6ff;
+    --hl-keyword: #ff7b72;
+    --hl-comment: #8b949e;
+    --hl-type: #ffa657;
+    --hl-fn: #d2a8ff;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--fg);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-size: 16px;
+    line-height: 1.6;
+  }
+  body { display: grid; grid-template-columns: 280px 1fr; min-height: 100vh; }
+  nav.sidebar {
+    background: var(--bg-panel);
+    border-right: 1px solid var(--border);
+    padding: 24px 16px;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    overflow-y: auto;
+  }
+  nav.sidebar h1 {
+    font-size: 22px;
+    margin: 0 0 4px 0;
+    color: var(--fg-strong);
+  }
+  nav.sidebar .subtitle {
+    font-size: 13px;
+    color: var(--fg-muted);
+    margin-bottom: 24px;
+  }
+  nav.sidebar a {
+    display: block;
+    color: var(--fg);
+    text-decoration: none;
+    padding: 6px 10px;
+    border-radius: 6px;
+    font-size: 14px;
+    margin-bottom: 2px;
+    transition: background 0.1s ease;
+  }
+  nav.sidebar a:hover {
+    background: var(--bg-code);
+    color: var(--fg-strong);
+  }
+  nav.sidebar a.section {
+    font-weight: 600;
+    margin-top: 12px;
+    color: var(--fg-strong);
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    padding-left: 10px;
+  }
+  nav.sidebar a.section:hover { background: transparent; }
+  main {
+    padding: 48px 56px;
+    max-width: 1080px;
+  }
+  h1, h2, h3, h4 {
+    color: var(--fg-strong);
+    margin-top: 2.2em;
+    margin-bottom: 0.6em;
+    font-weight: 600;
+  }
+  h1 { font-size: 36px; margin-top: 0; }
+  h2 { font-size: 28px; padding-bottom: 8px; border-bottom: 1px solid var(--border); }
+  h3 { font-size: 21px; }
+  h4 { font-size: 17px; color: var(--accent); }
+  p { margin: 0 0 1em 0; }
+  a { color: var(--link); text-decoration: none; }
+  a:hover { text-decoration: underline; color: var(--accent-hover); }
+  code, pre {
+    font-family: "SF Mono", Consolas, Monaco, "Courier New", monospace;
+    font-size: 13.5px;
+  }
+  code {
+    background: var(--bg-code);
+    padding: 2px 6px;
+    border-radius: 4px;
+    color: var(--code-fg);
+  }
+  pre {
+    background: var(--bg-code);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 16px;
+    overflow-x: auto;
+    line-height: 1.5;
+  }
+  pre code { background: none; padding: 0; }
+  pre .kw  { color: var(--hl-keyword); }
+  pre .str { color: var(--hl-string); }
+  pre .cm  { color: var(--hl-comment); font-style: italic; }
+  pre .ty  { color: var(--hl-type); }
+  pre .fn  { color: var(--hl-fn); }
+  pre .num { color: var(--hl-type); }
+  .callout {
+    border-left: 4px solid var(--accent);
+    background: rgba(88, 166, 255, 0.08);
+    padding: 12px 16px;
+    border-radius: 0 6px 6px 0;
+    margin: 16px 0;
+  }
+  .callout.warn { border-color: var(--warn); background: rgba(240, 136, 62, 0.08); }
+  .callout.danger { border-color: var(--danger); background: rgba(248, 81, 73, 0.08); }
+  .callout.success { border-color: var(--success); background: rgba(86, 211, 100, 0.08); }
+  .callout strong { color: var(--fg-strong); }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 12px 0;
+    font-size: 14px;
+  }
+  th, td {
+    border: 1px solid var(--border);
+    padding: 8px 12px;
+    text-align: left;
+    vertical-align: top;
+  }
+  th { background: var(--bg-panel); font-weight: 600; color: var(--fg-strong); }
+  td code { font-size: 12.5px; }
+  .pill {
+    display: inline-block;
+    padding: 2px 10px;
+    border-radius: 12px;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.3px;
+    margin-left: 6px;
+    text-transform: uppercase;
+  }
+  .pill.crit { background: rgba(248, 81, 73, 0.18); color: #ff8175; }
+  .pill.high { background: rgba(240, 136, 62, 0.18); color: #ffae6b; }
+  .pill.med  { background: rgba(255, 211, 61, 0.18); color: #ffd166; }
+  .pill.fix  { background: rgba(86, 211, 100, 0.18); color: var(--success); }
+  .pill.add  { background: rgba(88, 166, 255, 0.18); color: var(--accent); }
+  .diff {
+    background: var(--bg-code);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 16px;
+    margin: 12px 0;
+    overflow-x: auto;
+    font-family: "SF Mono", Consolas, Monaco, "Courier New", monospace;
+    font-size: 13.5px;
+    line-height: 1.5;
+    white-space: pre;
+  }
+  .diff .del { background: rgba(248, 81, 73, 0.18); color: #ff8175; display: block; }
+  .diff .add { background: rgba(86, 211, 100, 0.14); color: var(--success); display: block; }
+  .diff .ctx { color: var(--fg-muted); display: block; }
+  ul, ol { padding-left: 24px; margin: 0 0 1em 0; }
+  li { margin-bottom: 6px; }
+  .ascii {
+    background: var(--bg-code);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 18px;
+    overflow-x: auto;
+    font-family: "SF Mono", Consolas, Monaco, "Courier New", monospace;
+    font-size: 13px;
+    line-height: 1.45;
+    white-space: pre;
+    color: var(--fg);
+  }
+  .badge-row { display: flex; gap: 8px; flex-wrap: wrap; margin: 12px 0 18px 0; }
+  .badge {
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    padding: 4px 12px;
+    border-radius: 12px;
+    font-size: 13px;
+    color: var(--fg-muted);
+  }
+  .badge strong { color: var(--fg-strong); }
+  hr { border: none; border-top: 1px solid var(--border); margin: 32px 0; }
+  @media (max-width: 980px) {
+    body { grid-template-columns: 1fr; }
+    nav.sidebar { position: relative; height: auto; max-height: 70vh; }
+    main { padding: 24px; }
+  }
+</style>
+</head>
+<body>
+
+<nav class="sidebar">
+  <h1>GravitGuard&nbsp;2&nbsp;Pro</h1>
+  <div class="subtitle">Документация v2-beta</div>
+
+  <a class="section" href="#intro">Общее</a>
+  <a href="#intro">1. Введение</a>
+  <a href="#threats">2. Модель угроз</a>
+
+  <a class="section" href="#arch">Архитектура</a>
+  <a href="#arch">3. Архитектура системы</a>
+  <a href="#arch-win">3.1 Windows</a>
+  <a href="#arch-linux">3.2 Linux</a>
+  <a href="#arch-diag">3.3 Диаграмма</a>
+
+  <a class="section" href="#vulns">Безопасность</a>
+  <a href="#vulns">4. Исправленные уязвимости</a>
+  <a href="#vuln-precedence">4.1 Приоритет операторов</a>
+  <a href="#vuln-getenv">4.2 Bypass GetEnv</a>
+  <a href="#vuln-verified">4.3 Per-thread verified flag</a>
+  <a href="#vuln-vpex">4.4 VirtualProtectEx без фильтра</a>
+  <a href="#vuln-ntdll">4.5 Отсутствие Nt* хуков</a>
+  <a href="#vuln-loadlib">4.6 LoadLibrary не активен</a>
+  <a href="#vuln-integrity">4.7 Отсутствие проверки хуков</a>
+  <a href="#vuln-modules">4.8 Hot-path в known_modules</a>
+  <a href="#vuln-enum">4.9 Фиксированный буфер модулей</a>
+  <a href="#vuln-trusted">4.10 Уход trusted_context в минус</a>
+
+  <a class="section" href="#setup-win">Развёртывание</a>
+  <a href="#setup-win">5. Настройка Windows</a>
+  <a href="#setup-linux">6. Настройка Linux</a>
+
+  <a class="section" href="#trouble">Эксплуатация</a>
+  <a href="#trouble">7. Типовые проблемы</a>
+  <a href="#changelog">8. Changelog</a>
+</nav>
+
+<main>
+
+<h1 id="intro">GravitGuard 2 Pro — Документация</h1>
+<div class="badge-row">
+  <span class="badge">Версия: <strong>v2-beta</strong></span>
+  <span class="badge">Платформы: <strong>Windows 10/11 + Linux x86-64</strong></span>
+  <span class="badge">JDK: <strong>17+ (рекомендуется 21+)</strong></span>
+  <span class="badge">Лицензия: <strong>см. LICENSE</strong></span>
+</div>
+
+<p>
+  <strong>GravitGuard</strong> — это система защиты Java-приложений (в первую очередь Minecraft-лаунчеров)
+  от DLL/SO-инжекции читов. Этот документ описывает архитектуру обеих платформ
+  (Windows и Linux), полный список исправленных в релизе v2-beta уязвимостей,
+  а также пошаговые инструкции по сборке и эксплуатации.
+</p>
+
+<div class="callout warn">
+  <strong>Предупреждение.</strong> Этот проект не претендует на 100%-ную защиту.
+  Это <em>каркас</em> для построения собственной анти-чит инфраструктуры. Прежде
+  чем выкатывать его в продакшен, убедитесь, что в команде есть человек,
+  способный сопровождать нативный код, читать стек-трейсы и не теряться при
+  ложных срабатываниях.
+</div>
+
+<h2 id="threats">2. Модель угроз</h2>
+<p>
+  GravitGuard защищается от следующих векторов атаки:
+</p>
+<ul>
+  <li><strong>DLL-инжекция в Windows-процесс</strong> через <code>LoadLibrary</code>,
+      <code>LdrLoadDll</code>, <code>CreateRemoteThread</code>, <code>SetWindowsHookEx</code>,
+      <code>QueueUserAPC</code>, <code>NtCreateThreadEx</code>.</li>
+  <li><strong>Прямая запись в память процесса</strong> через
+      <code>WriteProcessMemory</code> / <code>NtWriteVirtualMemory</code>.</li>
+  <li><strong>Смена прав страниц</strong> на исполняемые
+      (<code>VirtualProtect</code>, <code>NtProtectVirtualMemory</code>) — для
+      разворачивания shellcode из RW-памяти.</li>
+  <li><strong>Section/Image-инжекцию</strong>
+      (<code>NtMapViewOfSection</code>, <code>RtlCreateUserThread</code>).</li>
+  <li><strong>Инжекцию агентов в JVM</strong> через JNI/JVMTI
+      (<code>GetEnv</code>, <code>AttachCurrentThread</code>).</li>
+  <li><strong>SO-инжекцию в Linux-процесс</strong> через
+      <code>LD_PRELOAD</code>, <code>LD_AUDIT</code>, прямые вызовы
+      <code>dlopen</code>/<code>dlmopen</code>.</li>
+  <li><strong>Shellcode в анонимных RWX-маппингах</strong>
+      (<code>mmap</code>/<code>mprotect</code>).</li>
+  <li><strong>Инжекцию потоков</strong> (<code>pthread_create</code> со
+      <code>start_routine</code> в неизвестной .so).</li>
+  <li><strong>Снятие наших хуков</strong> — фоновый мониторинг целостности
+      каждые 2 секунды.</li>
+</ul>
+
+<h2 id="arch">3. Архитектура системы</h2>
+
+<h3 id="arch-win">3.1 Windows-версия</h3>
+<p>
+  Защита Windows состоит из трёх компонентов:
+</p>
+<ul>
+  <li><strong>GravitGuard2.exe</strong> — нативный лаунчер. Находит JDK
+      (<code>JAVA_HOME</code> или <code>PATH</code>), подгружает <code>jli.dll</code>
+      и через <code>JLI_Launch</code> поднимает JVM в собственном процессе.</li>
+  <li><strong>GuardDLL.dll</strong> — встроена в exe-лаунчер; на ранней стадии
+      ставит хуки на ключевые WinAPI и NT-функции через MinHook.</li>
+  <li><strong>Класс <code>GravitGuard</code></strong> в C++ — хранит список
+      известных модулей (<code>std::unordered_set&lt;std::wstring&gt;</code>) и
+      контролирует политику «PASS / CANCEL / TERMINATE_APP».</li>
+</ul>
+<p>
+  На каждый чувствительный системный вызов хук разворачивает стек-трейс через
+  <code>CaptureStackBackTrace</code>, по каждой возвратной точке достаёт
+  <code>HMODULE</code> и сверяет с белым списком. Если хотя бы один фрейм
+  лежит в неизвестном модуле — процесс уничтожается через
+  <code>TerminateProcess(GetCurrentProcess(), -8592)</code>.
+</p>
+
+<h3 id="arch-linux">3.2 Linux-версия</h3>
+<p>
+  Linux-вариант построен по похожей логике, но опирается на свойства ELF/ld.so:
+</p>
+<ul>
+  <li><strong><code>gravitguard</code></strong> — нативный лаунчер. Ищет JDK,
+      <em>принудительно</em> устанавливает <code>LD_PRELOAD=libguard.so</code>
+      (затирая любые «предустановленные» значения), убирает
+      <code>LD_AUDIT</code> и <code>execv()</code>-ом запускает
+      <code>${JAVA_HOME}/bin/java</code> с
+      <code>-agentpath:libguard.so</code>.</li>
+  <li><strong><code>libguard.so</code></strong> — загружается двумя путями:
+      через <code>LD_PRELOAD</code> (до старта JVM) и
+      <code>-agentpath:</code> (для JNI-хуков). В нём:
+    <ul>
+      <li>Экспортируемые символы <code>dlopen</code>, <code>dlmopen</code>,
+          <code>mprotect</code>, <code>mmap</code>, <code>mmap64</code>,
+          <code>pthread_create</code> — перехватывают вызовы приложения.</li>
+      <li><code>Agent_OnLoad</code> подменяет указатели в
+          <code>JNIInvokeInterface_</code>
+          (<code>GetEnv</code>, <code>AttachCurrentThread</code>,
+          <code>AttachCurrentThreadAsDaemon</code>) с временным
+          <code>mprotect(PROT_READ|PROT_WRITE)</code>.</li>
+      <li>Фоновый pthread-поток раз в 2 секунды сканирует
+          <code>/proc/self/maps</code> на предмет файловых исполняемых
+          маппингов вне белого списка.</li>
+      <li><code>checkEnvironmentSafety()</code> сразу после старта проверяет
+          <code>LD_PRELOAD</code> и <code>LD_AUDIT</code> на наличие чужих
+          путей.</li>
+    </ul>
+  </li>
+  <li><strong>Класс <code>GravitGuardLinux</code></strong> — Linux-аналог
+      <code>GravitGuard</code>; пред-заполнен через
+      <code>dl_iterate_phdr</code>, <code>/proc/self/exe</code> и парс
+      <code>/proc/self/maps</code>.</li>
+</ul>
+
+<h3 id="arch-diag">3.3 Диаграмма потоков</h3>
+<div class="ascii">┌──────────────────────────────────────────────────────────────────────┐
+│                    GravitGuard 2 Pro — runtime flow                  │
+├──────────────────────────────────────────────────────────────────────┤
+│                                                                      │
+│   ┌─────────────────┐                       ┌─────────────────┐      │
+│   │  GravitGuard2   │                       │  gravitguard    │      │
+│   │     (.exe)      │   Windows  │  Linux   │   (launcher)    │      │
+│   └────────┬────────┘                       └────────┬────────┘      │
+│            │ LoadLibrary jli.dll                     │ execv()       │
+│            │ + protectMain()                         │ LD_PRELOAD=   │
+│            ▼                                         │  libguard.so  │
+│   ┌─────────────────┐                       ┌────────▼────────┐      │
+│   │   GuardDLL.dll  │                       │   libguard.so   │      │
+│   │  (linked in)    │                       │  + ${JDK}/java  │      │
+│   └────────┬────────┘                       └────────┬────────┘      │
+│            │ MH_CreateHook x N                       │ resolve       │
+│            ▼                                         │ RTLD_NEXT     │
+│   ┌─────────────────┐                       ┌────────▼────────┐      │
+│   │ LdrLoadDll      │                       │ dlopen          │      │
+│   │ LoadLibrary*    │                       │ dlmopen         │      │
+│   │ GetProcAddress  │                       │ mprotect        │      │
+│   │ VirtualProtect* │                       │ mmap / mmap64   │      │
+│   │ NtProtectVM     │                       │ pthread_create  │      │
+│   │ NtWriteVM       │                       │ Agent_OnLoad ── │──┐   │
+│   │ NtCreateThreadEx│                       │  → JNI table    │  │   │
+│   │ NtMapViewOf...  │                       └─────────────────┘  │   │
+│   │ NtAllocateVM    │                                            │   │
+│   │ GetEnv, Attach* │◄──── JVMTI Agent_OnLoad (JNI table) ◄──────┘   │
+│   └────────┬────────┘                                                │
+│            │ each call → captureStackTrace()                         │
+│            ▼                                                         │
+│   ┌─────────────────────────────────────────────────────────────┐    │
+│   │  GravitGuard::check()                                       │    │
+│   │  ────────────────────                                       │    │
+│   │  for frame in stack:                                        │    │
+│   │      module = GetModuleHandleEx(frame) | dladdr(frame)      │    │
+│   │      src    = classify(module.path)                         │    │
+│   │      if src in {OTHER, UNKNOWN_MEMORY} and                  │    │
+│   │         module ∉ known_modules → TERMINATE_APP              │    │
+│   └─────────────────────────────────────────────────────────────┘    │
+│            │                                                         │
+│            ▼                                                         │
+│   ┌─────────────────┐  every 2s  ┌─────────────────────────┐         │
+│   │ TerminateProc / │◄───────────│ Hook integrity thread + │         │
+│   │ kill(SIGKILL)   │            │ /proc/self/maps scanner │         │
+│   └─────────────────┘            └─────────────────────────┘         │
+│                                                                      │
+└──────────────────────────────────────────────────────────────────────┘</div>
+
+<h2 id="vulns">4. Исправленные уязвимости Windows</h2>
+<p>
+  Ниже — полный список дефектов, найденных при аудите ветки <code>v2-beta</code>,
+  с описанием эксплойта и ссылкой на исправление. Все правки применены в
+  файлах <code>GuardDLL/hooks.cpp</code>, <code>GuardDLL/GravitGuard.h</code>,
+  <code>GuardDLL/GravitGuard.cpp</code> и
+  <code>GuardDLL/WindowsInternalDefines.h</code>.
+</p>
+
+<h3 id="vuln-precedence">4.1 Сломанный приоритет операторов в VirtualProtect-хуках <span class="pill crit">Critical</span></h3>
+<p>
+  В оригинальных <code>VirtualProtectHook</code> и
+  <code>VirtualProtectExHook</code> условие защиты было записано так, что
+  <code>||</code> «съедал» обе предшествующие <code>&amp;&amp;</code>-проверки:
+</p>
+<div class="diff"><span class="del">- if (!gg-&gt;is_curent_thread_verified() &amp;&amp; !gg-&gt;is_trusted_context() &amp;&amp;
+-     ((flNewProtect &amp; (PAGE_EXECUTE_READWRITE)) != 0) ||
+-     ((flNewProtect &amp; (PAGE_EXECUTE)) != 0) ||
+-     ((flNewProtect &amp; (PAGE_EXECUTE_READ)) != 0)) {</span>
+<span class="add">+ if ((!gg-&gt;is_trusted_context()) &amp;&amp; isExecutableProtect(flNewProtect)) {</span>
+<span class="ctx">    // ... check() ...
+  }</span></div>
+<p>
+  В <em>сломанной</em> версии любой вызов с
+  <code>PAGE_EXECUTE</code> в флагах попадал в защитную ветку <em>даже из
+  доверенных контекстов</em>, что приводило к ложным завершениям. Хуже того —
+  при <code>PAGE_EXECUTE_READWRITE</code> условие выпадало в зону, где
+  проверка <code>is_trusted_context</code> вовсе игнорировалась.
+</p>
+<p>
+  В исправленной версии вынесена общая функция-хелпер
+  <code>isExecutableProtect(DWORD)</code>, которая корректно сбрасывает
+  модификаторы (<code>PAGE_GUARD</code>, <code>PAGE_NOCACHE</code>,
+  <code>PAGE_WRITECOMBINE</code>) и сверяет с базовым набором
+  <code>PAGE_EXECUTE*</code>.
+</p>
+
+<h3 id="vuln-getenv">4.2 Per-thread bypass в <code>GetEnvHook</code> <span class="pill high">High</span></h3>
+<p>
+  Изначально <code>GetEnvHook</code> кешировал результат первой проверки
+  в <code>thread_local bool checked</code> и для всех последующих вызовов
+  из того же потока пропускал проверку:
+</p>
+<div class="diff"><span class="del">- thread_local bool checked = false;
+- if (checked) {
+-     return getEnvHook-&gt;call_original(...);
+- }
+- ...
+- checked = true;</span>
+<span class="add">+ // do NOT skip on subsequent calls — single check is not enough
++ auto result = gg-&gt;check(GravitGuard::DLLSource::UNKNOWN_MEMORY);</span></div>
+<p>
+  Эксплойт: чит делает один безобидный <code>GetEnv</code> на старте (например
+  через JNI-загрузчик), помечает поток как «verified», после чего
+  свободно вызывает <code>GetEnv</code> из инжектированного кода.
+  Исправление — каждый вызов проходит проверку.
+</p>
+
+<h3 id="vuln-verified">4.3 <code>mark_current_thread_verified()</code> как обход проверок <span class="pill high">High</span></h3>
+<p>
+  В <code>GetProcAddressHook</code>, <code>VirtualProtectHook</code> и
+  <code>VirtualProtectExHook</code> успешная проверка стек-трейса вызывала:
+</p>
+<div class="diff"><span class="del">- gg-&gt;mark_current_thread_verified(true);</span></div>
+<p>
+  Это <em>постоянно</em> отключало проверки для всего потока после первого
+  легитимного вызова. Любой инжектированный код, выполняющийся в том же
+  потоке (а это типично для атак через
+  <code>RtlQueueWorkItem</code>/<code>QueueUserAPC</code>), беспрепятственно
+  обходил все три хука.
+</p>
+<p>
+  Удалены строки установки флага во всех трёх хуках. Гейтом остаётся только
+  <code>TrustedContextLock</code> (RAII-объект, инкрементирующий
+  thread-local счётчик), который надёжно выходит из «доверенного» состояния
+  при размотке стека.
+</p>
+<p>
+  Сами методы <code>is_curent_thread_verified()</code> и
+  <code>mark_current_thread_verified()</code> помечены
+  <code>[[deprecated]]</code> для совместимости — но больше не используются.
+</p>
+
+<h3 id="vuln-vpex">4.4 <code>VirtualProtectExHook</code> не фильтровал свой процесс <span class="pill med">Medium</span></h3>
+<p>
+  Хук <code>VirtualProtectEx</code> применял анти-чит логику ко <em>всем</em>
+  целевым процессам — включая отладочные сценарии, в которых пользователь
+  атачится к unrelated-процессу. Это приводило к ложным crash'ам и было
+  оперативной болью.
+</p>
+<div class="diff"><span class="add">+ if (hProcess != GetCurrentProcess() &amp;&amp; hProcess != (HANDLE)-1) {
++     return virtualProtectExHook-&gt;call_original(...);  // not our concern
++ }</span></div>
+
+<h3 id="vuln-ntdll">4.5 Отсутствие хуков NTDLL-уровня <span class="pill crit">Critical</span></h3>
+<p>
+  Все Win32-хуки можно обойти прямыми сисколами через
+  <code>ntdll.dll</code>. Современные инжекторы (<code>InjLib</code>,
+  <code>ScyllaHide</code>) используют именно этот путь. Добавлены хуки на:
+</p>
+<table>
+  <thead><tr><th>NT-функция</th><th>Сценарий атаки</th><th>Действие хука</th></tr></thead>
+  <tbody>
+    <tr><td><code>NtProtectVirtualMemory</code></td>
+        <td>Прямая смена прав страницы на <code>PAGE_EXECUTE*</code></td>
+        <td>Stack check → <code>STATUS_ACCESS_DENIED</code></td></tr>
+    <tr><td><code>NtWriteVirtualMemory</code></td>
+        <td>Запись патчей минуя <code>WriteProcessMemory</code></td>
+        <td>Stack check → <code>STATUS_ACCESS_DENIED</code></td></tr>
+    <tr><td><code>NtCreateThreadEx</code></td>
+        <td>Запуск потока в чужой памяти через
+            <code>CreateRemoteThreadEx</code></td>
+        <td>Stack check → <code>STATUS_ACCESS_DENIED</code></td></tr>
+    <tr><td><code>NtMapViewOfSection</code></td>
+        <td>Mapping исполняемой section в свой адрес</td>
+        <td>Stack check при наличии <code>PAGE_EXECUTE*</code> в
+            <code>Win32Protect</code></td></tr>
+    <tr><td><code>NtAllocateVirtualMemory</code></td>
+        <td>Выделение исполняемой памяти
+            (<code>MEM_COMMIT</code> + RWX)</td>
+        <td>Stack check → <code>STATUS_ACCESS_DENIED</code></td></tr>
+  </tbody>
+</table>
+<p>
+  Типы функций вынесены в namespace
+  <code>GuardLibraryDefines</code> в файле
+  <code>WindowsInternalDefines.h</code>; там же определён
+  <code>STATUS_ACCESS_DENIED</code> и
+  <code>THREAD_CREATE_FLAGS_CREATE_SUSPENDED</code>.
+</p>
+
+<h3 id="vuln-loadlib">4.6 <code>LoadLibraryA/W</code> хуки были выключены <span class="pill med">Medium</span></h3>
+<p>
+  В исходной версии <code>loadLibraryAHook</code> и <code>loadLibraryWHook</code>
+  были закомментированы в <code>initHooks()</code>, а в самом
+  <code>LoadLibraryWHook</code> оставалась отладочная строка
+  <code>std::wcout &lt;&lt; ...</code>, ломающая UTF-8 терминалы.
+</p>
+<p>Исправлено:</p>
+<ul>
+  <li>Оба хука включены в <code>initHooks()</code>.</li>
+  <li>В <code>LoadLibraryAHook</code> ANSI-имя корректно конвертируется в
+      wide-строку через <code>MultiByteToWideChar</code> и затем передаётся в
+      <code>gg-&gt;getSource()</code> для корректной классификации.</li>
+  <li>Отладочный <code>std::wcout</code> удалён.</li>
+  <li>Нулевой <code>lpLibFileName</code> теперь обрабатывается до проверок.</li>
+</ul>
+
+<h3 id="vuln-integrity">4.7 Не было проверки целостности хуков <span class="pill high">High</span></h3>
+<p>
+  Атакующий мог снять наши хуки одним <code>VirtualProtect</code> +
+  <code>memcpy</code> исходных байт прологов. Никто не следил, что
+  <code>jmp</code>-трамплин MinHook остаётся на месте.
+</p>
+<p>
+  Добавлен <code>startHookIntegrityThread()</code> — фоновый Win32 поток
+  (создан через <code>CreateThread</code>, <strong>не</strong>
+  <code>std::thread</code>, чтобы избежать рекурсии через хуки CRT). Раз в
+  2 секунды для каждого <code>GuardDetour</code> сверяются 5 байт пролога
+  с оригинальными; если они совпадают (трамплин снят) — мгновенный
+  <code>TerminateProcess(GetCurrentProcess(), -8595)</code>.
+</p>
+
+<h3 id="vuln-modules">4.8 Линейный поиск по <code>known_modules</code> <span class="pill med">Medium</span></h3>
+<p>
+  Старый код хранил список модулей в <code>std::list&lt;std::wstring&gt;</code> и
+  обходил его линейно при каждом <code>is_known_module()</code>. На больших
+  процессах (десятки и сотни DLL) это давало заметную перегрузку и провоцировало
+  тайм-ауты на чувствительных стек-трейсах. Дополнительно был
+  <code>thread_local std::list&lt;std::wstring&gt; local_known</code>
+  «кеш», в который вообще не было входа из защищённой ветки —
+  то есть атакующий мог его расширять или сбрасывать без блокировок.
+</p>
+<div class="diff"><span class="del">- std::list&lt;std::wstring&gt; known_modules;
+- std::mutex* known_modules_mutex;
+- thread_local std::list&lt;std::wstring&gt; local_known;  // security risk</span>
+<span class="add">+ std::unordered_set&lt;std::wstring&gt; known_modules;
++ std::shared_mutex* known_modules_mutex;
++ // shared_lock for reads, unique_lock for writes — O(1) lookup, no TLS cache</span></div>
+
+<h3 id="vuln-enum">4.9 Фиксированный буфер на 1024 модуля <span class="pill med">Medium</span></h3>
+<p>
+  <code>initHooks()</code> вызывал <code>EnumProcessModules</code> с
+  стек-буфером на 1024 элемента. При большем числе DLL — silent truncation:
+  лишние модули не попадали в <code>known_modules</code> и при первом же
+  обращении к ним <code>check()</code> возвращал
+  <code>TERMINATE_APP</code>.
+</p>
+<div class="diff"><span class="add">+ DWORD cbNeeded = 0;
++ EnumProcessModules(GetCurrentProcess(), nullptr, 0, &amp;cbNeeded);
++ std::vector&lt;HMODULE&gt; modules(cbNeeded / sizeof(HMODULE));
++ EnumProcessModules(GetCurrentProcess(), modules.data(), cbNeeded, &amp;cbNeeded);</span></div>
+
+<h3 id="vuln-trusted">4.10 <code>trusted_context</code> уходил в минус <span class="pill med">Medium</span></h3>
+<p>
+  Если по какой-то причине <code>exit_trusted_context()</code> вызывался
+  без парного <code>enter_trusted_context()</code> (например, при
+  exception unwind через RAII), счётчик уходил в отрицательные значения и
+  условие <code>is_trusted_context()</code> начинало возвращать
+  <code>false</code> даже находясь внутри легитимного блока.
+</p>
+<div class="diff"><span class="add">+ void GravitGuard::exit_trusted_context() {
++     if (trusted_context &gt; 0) {
++         trusted_context--;
++     }
++ }</span></div>
+
+<h3 id="vuln-other">Дополнительные исправления <span class="pill fix">Fixed</span></h3>
+<ul>
+  <li><code>getModuleFileName()</code> при <code>len == 0</code> больше
+      <em>не кеширует пустую строку</em> и пытается увеличить буфер до
+      32&nbsp;768 символов (NT MAX_PATH).</li>
+  <li><code>GravitGuard2.cpp</code> при пустом <code>JAVA_HOME</code>
+      ищет <code>java.exe</code> через <code>SearchPathW</code> и выводит
+      <code>MessageBox</code> при неудаче — раньше падал в null-derference.</li>
+  <li>Добавлен метод <code>is_valid_module_path()</code> — отбрасывает
+      пустые и заведомо мусорные строки до взятия мьютекса.</li>
+</ul>
+
+<h2 id="setup-win">5. Настройка Windows</h2>
+
+<h3>5.1 Что потребуется</h3>
+<ul>
+  <li>Visual Studio 2022 с компонентом «Desktop development with C++».</li>
+  <li>Windows 10 SDK (10.0.19041 или новее).</li>
+  <li>JDK 17+ (Adoptium, Liberica, Microsoft — любая сборка с
+      <code>jvm.dll</code>).</li>
+  <li>Переменная среды <code>JAVA_HOME</code> с путём до JDK.</li>
+</ul>
+
+<h3>5.2 Сборка</h3>
+<ol>
+  <li>Откройте <code>GravitGuard2.sln</code> в Visual Studio 2022.</li>
+  <li>Настройте параметры в <code>GuardDLL/include/Config.h</code> (если
+      присутствует) — пути к JDK, политика логирования.</li>
+  <li>Выберите конфигурацию <strong>Release | x86</strong> и соберите
+      решение (<kbd>F7</kbd>).</li>
+  <li>Переключите архитектуру на <strong>Release | x64</strong> и
+      повторно соберите.</li>
+  <li>Бинарники соберутся в <code>Release\</code> (x86) и
+      <code>x64\Release\</code> (x64): <code>GravitGuard2.exe</code> и
+      <code>GuardDLL.dll</code>.</li>
+</ol>
+
+<h3>5.3 Подпись</h3>
+<p>
+  Без подписи Windows Defender, EDR-системы и SmartScreen будут периодически
+  блокировать запуск (особенно в smart-app-control режиме). Рекомендуется
+  подписать <em>и</em> <code>.exe</code>, <em>и</em> <code>.dll</code> одной
+  и той же цепочкой:
+</p>
+<pre><code>signtool sign /fd SHA256 /tr http://timestamp.digicert.com /td SHA256 ^
+  /f your-cert.pfx /p your-pass GravitGuard2.exe GuardDLL.dll</code></pre>
+<p>
+  Самоподписанные сертификаты допустимы, если они правильно установлены в
+  <code>Trusted Publishers</code> на клиентских машинах.
+</p>
+
+<h3>5.4 Развёртывание</h3>
+<ol>
+  <li>Положите <code>GravitGuard2.exe</code> и <code>GuardDLL.dll</code>
+      рядом друг с другом в каталог приложения.</li>
+  <li>На клиентской машине должна быть установлена JDK той же архитектуры
+      (x64/x86), на которую собран <code>GravitGuard2.exe</code>.</li>
+  <li>Запускайте лаунчер так же, как обычно запускали
+      <code>javaw.exe</code>: все аргументы командной строки прокидываются
+      в JVM через <code>JLI_Launch</code>.</li>
+</ol>
+
+<h3>5.5 Конфигурационные макросы</h3>
+<table>
+  <thead><tr><th>Макрос</th><th>Эффект</th></tr></thead>
+  <tbody>
+    <tr><td><code>GUARD_DEBUG</code></td>
+        <td>Включает <code>Logger::Level::TRACE</code> + подробный вывод
+            стек-трейсов.</td></tr>
+    <tr><td><code>GUARD_DEBUG_MODE</code></td>
+        <td>Активирует <code>MinHookException</code> — MinHook будет
+            бросать вместо тихого fallback.</td></tr>
+    <tr><td><code>ENABLE_DLL_THREAD_LOCAL_OPTIMIZATION</code></td>
+        <td>Включает повторный кеш проверенных DLL в
+            <code>LdrLoadDllHook</code>. <em>Не</em> рекомендуется в
+            продакшене — снижает безопасность.</td></tr>
+  </tbody>
+</table>
+
+<h2 id="setup-linux">6. Настройка Linux</h2>
+
+<h3>6.1 Зависимости</h3>
+<ul>
+  <li>GCC 11+ или Clang 14+ (нужен <code>std=c++20</code>).</li>
+  <li>JDK 17+ с заголовками: проверьте, что существуют
+      <code>${JAVA_HOME}/include/jni.h</code> и
+      <code>${JAVA_HOME}/include/linux/jni_md.h</code>.</li>
+  <li>CMake 3.16+ <em>либо</em> GNU make.</li>
+  <li>Стандартные пакеты <code>libdl</code>, <code>libpthread</code>
+      (на всех дистрибутивах входят в glibc).</li>
+</ul>
+
+<h3>6.2 Сборка через CMake</h3>
+<pre><code>cd GuardLinux
+export JAVA_HOME=/path/to/jdk-21        # например /usr/lib/jvm/temurin-21
+mkdir -p build &amp;&amp; cd build
+cmake -DCMAKE_BUILD_TYPE=Release ..
+cmake --build . -j$(nproc)
+# результат: libguard.so + gravitguard</code></pre>
+
+<h3>6.3 Сборка через Makefile</h3>
+<pre><code>cd GuardLinux
+export JAVA_HOME=/path/to/jdk-21
+make -j$(nproc)             # Release
+make DEBUG=1 -j$(nproc)     # с -O0 -g -DGUARD_DEBUG
+sudo make install PREFIX=/opt/gravitguard</code></pre>
+
+<h3>6.4 Запуск</h3>
+<pre><code># Простой запуск:
+JAVA_HOME=/path/to/jdk-21 ./build/gravitguard -jar minecraft-launcher.jar
+
+# Установленный layout (после make install PREFIX=/opt/gravitguard):
+JAVA_HOME=/path/to/jdk-21 /opt/gravitguard/bin/gravitguard -jar minecraft-launcher.jar
+
+# Прямой запуск JVM (для разработчиков):
+LD_PRELOAD=$PWD/build/libguard.so \
+  java -agentpath:$PWD/build/libguard.so -version</code></pre>
+
+<h3>6.5 Что лаунчер делает с окружением</h3>
+<ul>
+  <li>Принудительно перезаписывает <code>LD_PRELOAD</code> на путь к
+      <code>libguard.so</code> — любые «довески» атакующего
+      <em>теряются</em> ещё до <code>execv</code>.</li>
+  <li>Удаляет <code>LD_AUDIT</code> через <code>unsetenv</code>.</li>
+  <li>Пробрасывает <code>JAVA_HOME</code> и весь оригинальный
+      <code>argv</code> (начиная с <code>argv[1]</code>) в JVM.</li>
+</ul>
+
+<h3>6.6 Hardening флаги сборки</h3>
+<p>
+  CMakeLists.txt и Makefile собирают <code>libguard.so</code> со следующим
+  набором флагов компилятора и линковщика:
+</p>
+<table>
+  <thead><tr><th>Флаг</th><th>Зачем</th></tr></thead>
+  <tbody>
+    <tr><td><code>-fvisibility=hidden</code></td>
+        <td>Открыты наружу только наши хуки и <code>Agent_OnLoad</code>;
+            всё остальное скрыто.</td></tr>
+    <tr><td><code>-fstack-protector-strong</code></td>
+        <td>Канарейки на стек-фреймах для защиты от
+            buffer overflow.</td></tr>
+    <tr><td><code>-D_FORTIFY_SOURCE=2</code></td>
+        <td>Compile-time проверка размеров для <code>str*</code>/<code>mem*</code>.</td></tr>
+    <tr><td><code>-fPIC</code></td>
+        <td>Обязательно для shared library.</td></tr>
+    <tr><td><code>-Wl,-z,relro -Wl,-z,now</code></td>
+        <td>Full RELRO — GOT помечен read-only после загрузки.</td></tr>
+    <tr><td><code>-Wl,-z,noexecstack</code></td>
+        <td>NX-stack — стек не исполняемый.</td></tr>
+  </tbody>
+</table>
+
+<h3>6.7 Перехватываемые символы</h3>
+<table>
+  <thead><tr><th>Символ</th><th>Источник</th><th>Действие при инжекте</th></tr></thead>
+  <tbody>
+    <tr><td><code>dlopen</code></td><td>libdl / libc</td>
+        <td>Stack check; на TERMINATE — <code>SIGKILL</code>.</td></tr>
+    <tr><td><code>dlmopen</code></td><td>libdl / libc</td>
+        <td>То же, что dlopen, но для отдельного namespace.</td></tr>
+    <tr><td><code>mprotect</code></td><td>libc</td>
+        <td>Stack check только при <code>PROT_EXEC</code>.</td></tr>
+    <tr><td><code>mmap</code> / <code>mmap64</code></td><td>libc</td>
+        <td>Stack check при анонимной RWX-маппе
+            (<code>PROT_WRITE</code> + <code>PROT_EXEC</code> +
+            <code>MAP_ANONYMOUS</code>).</td></tr>
+    <tr><td><code>pthread_create</code></td><td>libpthread</td>
+        <td>Проверка, что <code>start_routine</code> принадлежит
+            известной .so. Иначе <code>SIGKILL</code>.</td></tr>
+    <tr><td><code>JNIInvokeInterface_::GetEnv</code></td><td>libjvm</td>
+        <td>Stack check на каждом вызове из JVMTI.</td></tr>
+    <tr><td><code>AttachCurrentThread*</code></td><td>libjvm</td>
+        <td>Stack check; блокировка инжектированных потоков, желающих
+            приатачиться к JVM.</td></tr>
+  </tbody>
+</table>
+
+<h2 id="trouble">7. Типовые проблемы</h2>
+
+<h3>7.1 На Windows вылетает с <code>-8592</code></h3>
+<div class="callout danger">
+  <strong>Это намеренное завершение.</strong> Код <code>-8592</code>
+  — <code>TerminateProcess</code> из <code>checkTerminateActions()</code>
+  при <code>CheckResult::TERMINATE_APP</code>. Это значит, что в стек-трейсе
+  был фрейм из неизвестного модуля.
+</div>
+<p>Что делать:</p>
+<ol>
+  <li>Соберите DLL с <code>#define GUARD_DEBUG</code>.</li>
+  <li>В <code>Logger</code> включите запись в файл.</li>
+  <li>В дампе найдите блок <code>=== Check Stacktrace ===</code> —
+      там перечислены все фреймы с их source-классификацией.</li>
+  <li>Если виновником оказывается легитимная DLL (например, NVIDIA Optimus
+      <code>nvinit.dll</code>, антивирусный шим, или ваш собственный нативный
+      модуль) — добавьте её путь в <code>known_modules</code> через
+      <code>gg-&gt;add_known_module(L"…")</code> при инициализации.</li>
+</ol>
+
+<h3>7.2 На Linux процесс убивается через ~2 секунды</h3>
+<div class="callout warn">
+  Это срабатывание фонового <code>scanProcMaps()</code>. Он находит
+  файловое исполняемое маппинг, которое не прошло через
+  <code>dlopen</code>.
+</div>
+<p>Что делать:</p>
+<ol>
+  <li>Запустите без агента и сделайте снимок
+      <code>cat /proc/$(pidof java)/maps &gt; before.txt</code>.</li>
+  <li>Запустите с агентом и сделайте такой же снимок до убийства.</li>
+  <li>Сравните: лишние записи и есть подозрительные.</li>
+  <li>Если они легитимны (например,
+      <code>/usr/lib/jvm/.../libgraal.so</code>), добавьте их каталог в
+      белый список через
+      <code>gg_linux-&gt;addKnownModule(...)</code>.</li>
+</ol>
+
+<h3>7.3 Не работает с GraalVM / Project Loom / OpenJ9</h3>
+<p>
+  Эти JVM используют нестандартные пути в <code>${JAVA_HOME}/lib</code>
+  для своих компонентов. По умолчанию
+  <code>GravitGuard::getSource()</code> считает их <code>JAVA_HOME</code> и
+  пропускает, но если <code>JAVA_HOME</code> указывает <em>не</em> в корень
+  JVM (например, в <code>${JAVA_HOME}/jre</code>) — пути не совпадут.
+  Установите <code>JAVA_HOME</code> ровно на каталог, в котором
+  находится <code>bin/java</code>.
+</p>
+
+<h3>7.4 Сообщение <code>JAVA_HOME is not set</code></h3>
+<p>
+  Лаунчер (и Windows, и Linux) теперь пытается найти <code>java</code> в
+  <code>PATH</code>, если переменная не задана. Если поиск тоже не сработал —
+  переменную нужно выставить вручную:
+</p>
+<pre><code># Windows (PowerShell):
+setx JAVA_HOME "C:\Program Files\Eclipse Adoptium\jdk-21.0.4.7-hotspot"
+
+# Linux (bash, постоянно):
+echo 'export JAVA_HOME=/usr/lib/jvm/temurin-21' &gt;&gt; ~/.bashrc</code></pre>
+
+<h3>7.5 <code>Suspicious environment detected. Terminating.</code></h3>
+<p>
+  Linux-агент обнаружил <code>LD_AUDIT</code> или <code>LD_PRELOAD</code> с
+  посторонним путём. Это <em>намеренная</em> защитная мера. Если посторонний
+  preload легитимен (например, <code>libfakeroot.so</code> в CI), его нужно
+  явно добавить в whitelist в
+  <code>GuardLinux/src/memory_scanner.cpp</code>, функция
+  <code>checkEnvironmentSafety()</code>.
+</p>
+
+<h3>7.6 <code>libguard.so not found</code></h3>
+<p>
+  Лаунчер ищет <code>libguard.so</code> рядом с собой, а затем в
+  <code>../lib/libguard.so</code> (для <code>make install</code>
+  layout'а). Если вы вручную перенесли бинарник — положите
+  <code>libguard.so</code> в один из двух этих каталогов.
+</p>
+
+<h3>7.7 Хук-интегрити поток ложно завершает процесс</h3>
+<p>
+  Раз в 2 секунды <code>startHookIntegrityThread()</code> сверяет 5 байт
+  пролога каждого <code>GuardDetour</code>. Если другой нативный модуль
+  (например, ваш профайлер, EAC, BattlEye, или их аналог) ставит свои
+  хуки поверх наших — байты меняются, и мы завершаем процесс с
+  кодом <code>-8595</code>. Решение: запускайте только <em>одну</em>
+  систему хуков; либо отключите наш hook integrity check (но это понижает
+  защиту от снятия хуков читом).
+</p>
+
+<h2 id="changelog">8. Changelog</h2>
+
+<h3>v2-beta (текущая) — 2026-05-19</h3>
+<ul>
+  <li><strong>SECURITY:</strong> исправлен сломанный приоритет операторов
+      в <code>VirtualProtect(Ex)Hook</code>, выделена функция
+      <code>isExecutableProtect()</code>.</li>
+  <li><strong>SECURITY:</strong> удалён thread-local bypass из
+      <code>GetEnvHook</code>.</li>
+  <li><strong>SECURITY:</strong> удалён <code>mark_current_thread_verified()</code>
+      как permanent bypass из <code>GetProcAddressHook</code> /
+      <code>VirtualProtectHook</code> / <code>VirtualProtectExHook</code>.</li>
+  <li><strong>SECURITY:</strong> <code>VirtualProtectExHook</code> теперь
+      применяется только к собственному процессу.</li>
+  <li><strong>SECURITY:</strong> добавлены хуки на
+      <code>NtProtectVirtualMemory</code>, <code>NtWriteVirtualMemory</code>,
+      <code>NtCreateThreadEx</code>, <code>NtMapViewOfSection</code>,
+      <code>NtAllocateVirtualMemory</code>.</li>
+  <li><strong>SECURITY:</strong> добавлен
+      <code>startHookIntegrityThread()</code> — фоновый мониторинг
+      целостности хуков.</li>
+  <li><strong>SECURITY:</strong> включены и доработаны хуки
+      <code>LoadLibraryA</code>/<code>LoadLibraryW</code>; убрана отладочная
+      печать.</li>
+  <li><strong>PERF:</strong> <code>known_modules</code> переведён с
+      <code>std::list</code> на <code>std::unordered_set</code>;
+      синхронизация на <code>std::shared_mutex</code>.</li>
+  <li><strong>BUG:</strong> <code>EnumProcessModules</code> теперь
+      использует динамический буфер вместо фиксированных 1024
+      записей.</li>
+  <li><strong>BUG:</strong> <code>exit_trusted_context()</code> больше не
+      уходит в отрицательные значения.</li>
+  <li><strong>BUG:</strong> <code>getModuleFileName()</code> корректно
+      обрабатывает <code>len == 0</code> и пути длиннее 1024
+      символов.</li>
+  <li><strong>BUG:</strong> <code>GravitGuard2</code> теперь ищет
+      <code>java.exe</code> в <code>PATH</code> при пустом
+      <code>JAVA_HOME</code>.</li>
+  <li><strong>FEATURE:</strong> <strong>Полная поддержка Linux</strong>
+      — модуль <code>GuardLinux/</code> с
+      <code>libguard.so</code> и <code>gravitguard</code> launcher.</li>
+  <li><strong>DOCS:</strong> добавлена эта документация
+      (<code>docs/index.html</code>).</li>
+</ul>
+
+<h3>v2-alpha — предыдущая</h3>
+<ul>
+  <li>Первая публичная сборка под Windows.</li>
+  <li>MinHook + custom <code>GuardDetour&lt;T&gt;</code> wrapper.</li>
+  <li>Базовый набор хуков: <code>LdrLoadDll</code>,
+      <code>GetProcAddress</code>, <code>VirtualProtect[Ex]</code>,
+      <code>JNI GetEnv</code>, <code>AttachCurrentThread*</code>.</li>
+</ul>
+
+<hr>
+<p style="color: var(--fg-muted); font-size: 13px; text-align: center;">
+  GravitGuard 2 Pro &middot; v2-beta &middot;
+  <a href="https://github.com/samfr1/GravitGuard">github.com/samfr1/GravitGuard</a>
+</p>
+
+</main>
+</body>
+</html>
