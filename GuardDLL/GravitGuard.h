@@ -3,8 +3,9 @@
 #include <string>
 #include <string_view>
 #include <optional>
-#include <list>
+#include <unordered_set>
 #include <mutex>
+#include <shared_mutex>
 class GravitGuard
 {
 private:
@@ -19,8 +20,8 @@ private:
 	const std::wstring java_home;
 	std::wstring work_dir;
 	std::wstring windows_dir;
-	std::list<std::wstring> known_modules;
-	std::mutex* known_modules_mutex;
+	std::unordered_set<std::wstring> known_modules;
+	std::shared_mutex* known_modules_mutex;
 public:
 	GravitGuard(std::wstring java_home);
 	template<typename T>
@@ -31,7 +32,11 @@ public:
 	inline bool is_trusted_context();
 	void enter_trusted_context();
 	void exit_trusted_context();
+	// Deprecated: per-thread verified flag is a security risk and should not be relied on.
+	// Kept only for ABI compatibility. New code MUST NOT use it as a bypass.
+	[[deprecated("Per-thread verified flag is a bypass risk; use is_trusted_context()")]]
 	bool is_curent_thread_verified();
+	[[deprecated("Per-thread verified flag is a bypass risk; use TrustedContextLock instead")]]
 	void mark_current_thread_verified(bool value);
 	std::optional<std::string> get_env(std::string_view name);
 	enum class CheckResult {
@@ -50,11 +55,14 @@ public:
 		std::string functionName;
 	};
 	CheckResultAll check(DLLSource source);
+	// Overload — runs a stack-trace check without any pre-known source hint.
+	CheckResultAll check();
 	size_t captureStackTrace(void** buf, size_t size, unsigned long int* hash);
 	DLLSource getSource(std::wstring_view view);
 	void set_jvm_module(HMODULE module);
 	bool is_known_module(std::wstring_view module);
 	void add_known_module(std::wstring_view module);
+	bool is_valid_module_path(std::wstring_view path);
 	inline bool is_win_internal_module(HMODULE module) {
 		if (module == module_ntdll) {
 			return true;

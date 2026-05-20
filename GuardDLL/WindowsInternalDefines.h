@@ -34,8 +34,72 @@
 
 #endif
 #endif
+#ifndef STATUS_ACCESS_DENIED
+#define STATUS_ACCESS_DENIED ((NTSTATUS)0xC0000022L)
+#endif
+
+#ifndef STATUS_SUCCESS
+#define STATUS_SUCCESS ((NTSTATUS)0x00000000L)
+#endif
+
+#ifndef THREAD_CREATE_FLAGS_CREATE_SUSPENDED
+#define THREAD_CREATE_FLAGS_CREATE_SUSPENDED 0x00000001
+#endif
+
 namespace GuardLibraryDefines
 {
 	typedef NTSTATUS(NTAPI LdrLoadDll)(UINT32 Flags, PUINT32 Reserved, PUNICODE_STRING ModuleFileName, PHANDLE ModuleHandle);
 	typedef NTSTATUS(NTAPI LdrpLoadDll)(BOOLEAN Redirected, PWSTR DllPath, PULONG DllCharacteristics, PUNICODE_STRING DllName, PVOID* BaseAddress, BOOLEAN CallInit);
+
+	typedef NTSTATUS(NTAPI* NtProtectVirtualMemory_t)(
+		HANDLE ProcessHandle,
+		PVOID* BaseAddress,
+		PSIZE_T RegionSize,
+		ULONG NewProtect,
+		PULONG OldProtect
+		);
+
+	typedef NTSTATUS(NTAPI* NtWriteVirtualMemory_t)(
+		HANDLE ProcessHandle,
+		PVOID BaseAddress,
+		PVOID Buffer,
+		SIZE_T NumberOfBytesToWrite,
+		PSIZE_T NumberOfBytesWritten
+		);
+
+	typedef NTSTATUS(NTAPI* NtCreateThreadEx_t)(
+		PHANDLE ThreadHandle,
+		ACCESS_MASK DesiredAccess,
+		PVOID ObjectAttributes,
+		HANDLE ProcessHandle,
+		PVOID StartRoutine,
+		PVOID Argument,
+		ULONG CreateFlags,
+		SIZE_T ZeroBits,
+		SIZE_T StackSize,
+		SIZE_T MaximumStackSize,
+		PVOID AttributeList
+		);
+
+	typedef NTSTATUS(NTAPI* NtMapViewOfSection_t)(
+		HANDLE SectionHandle,
+		HANDLE ProcessHandle,
+		PVOID* BaseAddress,
+		ULONG_PTR ZeroBits,
+		SIZE_T CommitSize,
+		PLARGE_INTEGER SectionOffset,
+		PSIZE_T ViewSize,
+		DWORD InheritDisposition,
+		ULONG AllocationType,
+		ULONG Win32Protect
+		);
+
+	typedef NTSTATUS(NTAPI* NtAllocateVirtualMemory_t)(
+		HANDLE ProcessHandle,
+		PVOID* BaseAddress,
+		ULONG_PTR ZeroBits,
+		PSIZE_T RegionSize,
+		ULONG AllocationType,
+		ULONG Protect
+		);
 }

@@ -1,6 +1,8 @@
 #include "pch.h"
 #include "GravitGuard.h"
 #include <unordered_map>
+#include <vector>
+#include <psapi.h>
 #include "xorstr.hpp"
 #include <iostream>
 #include "Logger.h"
@@ -33,15 +35,34 @@ std::wstring getWindowsDirectory() {
 
 std::wstring GravitGuard::getModuleFileName(HMODULE module) {
 	thread_local std::unordered_map<HMODULE, std::wstring> cache;
-	if (cache.contains(module)) {
-		return cache[module];
+	auto it = cache.find(module);
+	if (it != cache.end()) {
+		return it->second;
 	}
-	std::wstring appdata(1024, 'X');
-	DWORD len = GetModuleFileNameW(module, &appdata[0], appdata.size());
-	if (len <= 0) {
+	// Try with a 1024 char buffer first.
+	std::wstring appdata(1024, L'\0');
+	DWORD len = GetModuleFileNameW(module, &appdata[0], (DWORD)appdata.size());
+	if (len == 0) {
+		// Don't cache failures — the module may not have been fully mapped yet.
 		return L"";
 	}
+	// If the buffer was too small, retry with progressively larger buffers up to 32768 (NT MAX_PATH).
+	DWORD lastErr = GetLastError();
+	if (len == appdata.size() && lastErr == ERROR_INSUFFICIENT_BUFFER) {
+		for (size_t cap = 4096; cap <= 32768; cap *= 2) {
+			appdata.assign(cap, L'\0');
+			len = GetModuleFileNameW(module, &appdata[0], (DWORD)appdata.size());
+			if (len == 0) {
+				return L"";
+			}
+			lastErr = GetLastError();
+			if (len < appdata.size() || lastErr != ERROR_INSUFFICIENT_BUFFER) {
+				break;
+			}
+		}
+	}
 	appdata.resize(len);
+	cache[module] = appdata;
 	return appdata;
 }
 
@@ -56,7 +77,7 @@ GravitGuard::GravitGuard(std::wstring java_home) : java_home(java_home)
 	{
 		auto success = GetModuleHandleExW(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS | GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT, (LPCWSTR)&blackhole_none, &self_module);
 	}
-	known_modules_mutex = new std::mutex();
+	known_modules_mutex = new std::shared_mutex();
 }
 thread_local volatile int trusted_context = 0;
 
@@ -72,7 +93,9 @@ void GravitGuard::enter_trusted_context()
 
 void GravitGuard::exit_trusted_context()
 {
-	trusted_context--;
+	if (trusted_context > 0) {
+		trusted_context--;
+	}
 }
 
 bool GravitGuard::is_curent_thread_verified()
@@ -201,6 +224,11 @@ GravitGuard::CheckResultAll GravitGuard::check(DLLSource source)
 	}
 }
 
+GravitGuard::CheckResultAll GravitGuard::check()
+{
+	return check(DLLSource::UNKNOWN_MEMORY);
+}
+
 size_t GravitGuard::captureStackTrace(void** buf, size_t size, unsigned long int* hash)
 {
 	size_t num;
@@ -231,31 +259,35 @@ void GravitGuard::set_jvm_module(HMODULE module)
 	module_jvm = module;
 }
 
-thread_local std::list<std::wstring> local_known;
 bool GravitGuard::is_known_module(std::wstring_view module)
 {
-	for (auto a : local_known) {
-		if (a == module) {
-			return true;
-		}
+	if (!is_valid_module_path(module)) {
+		return false;
 	}
-	known_modules_mutex->lock();
-	for (auto a : known_modules) {
-		if (a == module) {
-			local_known.push_back(std::wstring(module));
-			known_modules_mutex->unlock();
-			return true;
-		}
-	}
-	known_modules_mutex->unlock();
-	return false;
+	std::shared_lock<std::shared_mutex> lock(*known_modules_mutex);
+	return known_modules.count(std::wstring(module)) > 0;
 }
 
 void GravitGuard::add_known_module(std::wstring_view module)
 {
-	known_modules_mutex->lock();
-	known_modules.push_back(std::wstring(module));
-	known_modules_mutex->unlock();
+	if (!is_valid_module_path(module)) {
+		return;
+	}
+	std::unique_lock<std::shared_mutex> lock(*known_modules_mutex);
+	known_modules.insert(std::wstring(module));
+}
+
+bool GravitGuard::is_valid_module_path(std::wstring_view path)
+{
+	// Reject empty paths and paths too short to be a real file path
+	// (the shortest plausible path is something like "C:\a.x" — 5 chars).
+	if (path.empty()) {
+		return false;
+	}
+	if (path.size() < 5) {
+		return false;
+	}
+	return true;
 }
 
 TrustedContextLock::TrustedContextLock()
